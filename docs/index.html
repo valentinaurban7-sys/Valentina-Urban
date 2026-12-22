@@ -8,6 +8,14 @@
 <style>
 * { box-sizing: border-box; }
 
+/* Evitar que el celular abra opciones para copiar o guardar imágenes. */
+img {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 body {
   text-align: center;
   background: #fff5e8;
@@ -699,6 +707,17 @@ const globoOuch = document.getElementById("globoOuch");
 const audioBelen = document.getElementById("audioBelen");
 const audioRodrigo = document.getElementById("audioRodrigo");
 const audioJuego = document.getElementById("audioJuego");
+
+// Evitar el menú de copiar/guardar y el arrastre de imágenes en celulares.
+document.querySelectorAll("img").forEach(function(imagen) {
+  imagen.addEventListener("contextmenu", function(e) {
+    e.preventDefault();
+  });
+
+  imagen.addEventListener("dragstart", function(e) {
+    e.preventDefault();
+  });
+});
 
 // Detectar dispositivos táctiles.
 const esCelular =
