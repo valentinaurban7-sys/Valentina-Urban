@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -259,54 +258,45 @@ h1 {
 }
 
 #jugador.agachado {
-  transform: scaleY(0.45);
+  transform: scaleY(.55);
 }
 
-/* OBSTÁCULOS */
+/* OBSTACULOS */
 
 .obstaculo {
   width: 110px;
-  height: 125px;
+  height: 130px;
   object-fit: contain;
   position: absolute;
   bottom: 25px;
-  z-index: 4;
+  right: 0;
+  z-index: 3;
   will-change: right;
 }
 
 .obstaculoAereo {
-  bottom: 90px;
+  bottom: 130px;
 }
 
-/* GLOBO DE HISTORIETA */
+/* GLOBO DE GOLPE */
 
 #globoOuch {
   display: none;
   position: absolute;
-  z-index: 10;
-  left: 22%;
-  top: 22%;
-  width: 125px;
-  height: 105px;
-  background: #ffeb38;
-  color: #e21d2b;
-  font-size: 27px;
-  font-weight: 1000;
-  font-style: italic;
-  text-shadow: 1px 2px white;
+  width: 120px;
+  height: 100px;
+  left: 30%;
+  top: 20%;
+  background: #fff;
+  border: 4px solid #bd2638;
+  border-radius: 50%;
+  color: #bd2638;
+  font-size: 25px;
+  font-weight: bold;
   align-items: center;
   justify-content: center;
+  z-index: 10;
   transform: rotate(-12deg);
-  clip-path: polygon(
-    50% 0%, 60% 17%, 78% 5%, 77% 25%,
-    100% 22%, 86% 42%, 100% 55%,
-    81% 65%, 91% 88%, 67% 82%,
-    54% 100%, 43% 81%, 20% 94%,
-    23% 72%, 0% 68%, 15% 49%,
-    0% 32%, 24% 30%, 20% 8%,
-    40% 19%
-  );
-  animation: aparecerOuch .25s ease-out;
 }
 
 #globoOuch.visible {
@@ -325,7 +315,7 @@ h1 {
   }
 }
 
-/* MODO PANTALLA COMPLETA */
+/* MODO PANTALLA COMPLETA: SOLO SE VE EL JUEGO */
 
 #zonaJuego:fullscreen {
   width: 100vw;
@@ -375,82 +365,9 @@ h1 {
     padding: 12px;
   }
 
-  #juego {
-    height: clamp(150px, 34svh, 220px);
-    margin: 10px auto;
-  }
-
-  #jugador {
-    width: 110px;
-    height: 130px;
-  }
-
-  .obstaculo {
-    width: 95px;
-    height: 110px;
-  }
-
-  .obstaculoAereo {
-    bottom: 90px;
-  }
-
-  .palmera { font-size: 60px; }
-  .palmera2 { font-size: 50px; }
-
-  .personaje {
-    width: 145px;
-  }
-
-  .personaje img {
-    width: 110px;
-    height: 130px;
-  }
-
-  #globoOuch {
-    width: 110px;
-    height: 95px;
-    font-size: 24px;
-    left: 24%;
-    top: 20%;
-  }
-}
-
-/* CELULAR EN HORIZONTAL */
-
-@media screen and (orientation: landscape) and (max-height: 500px) {
-  body {
-    padding: 3px 6px;
-    overflow-y: auto;
-  }
-
-  h1 {
-    font-size: 19px;
-    margin: 2px 0;
-  }
-
-  .subtitulo {
-    font-size: 14px;
-    margin: 0 0 4px;
-  }
-
-  #seleccion {
-    margin: 5px auto;
-    padding: 8px;
-  }
-
-  #seleccion h2 {
-    font-size: 19px;
-    margin: 4px 0;
-  }
-
-  #seleccion p {
-    margin: 4px 0;
-    font-size: 13px;
-  }
-
   #personajes {
-    gap: 12px;
-    margin: 6px 0;
+    gap: 10px;
+    margin: 12px 0;
   }
 
   .personaje {
@@ -497,7 +414,7 @@ h1 {
   }
 
   .obstaculoAereo {
-    bottom: 72px;
+    bottom: 95px;
   }
 
   #suelo {
@@ -701,10 +618,9 @@ const audioBelen = document.getElementById("audioBelen");
 const audioRodrigo = document.getElementById("audioRodrigo");
 const audioJuego = document.getElementById("audioJuego");
 
-// Detectar dispositivos táctiles.
+// Detectar si el dispositivo tiene pantalla táctil.
 const esCelular =
   window.matchMedia("(pointer: coarse)").matches ||
-  navigator.maxTouchPoints > 0 ||
   ("ontouchstart" in window);
 
 let personajeElegido = "belen";
@@ -767,9 +683,8 @@ function seleccionarPersonaje(personaje) {
 }
 
 function comenzarJuego() {
-  // Solicitar pantalla completa al elegir el corredor.
+  // El toque que elige al corredor también solicita pantalla completa.
   const elementoPantalla = document.getElementById("zonaJuego");
-
   if (!document.fullscreenElement && elementoPantalla.requestFullscreen) {
     elementoPantalla.requestFullscreen().catch(function(error) {
       console.log("El navegador no permitió la pantalla completa:", error);
@@ -837,49 +752,35 @@ const obstaculos = [
 ];
 
 let puntos = 0;
+let velocidadInicial = 5;
+let velocidadActual = velocidadInicial;
+let terminado = false;
 let saltando = false;
 let agachado = false;
-let terminado = false;
-let animacion = null;
 let inicioSalto = 0;
 let ultimoFotograma = null;
-
-const velocidadInicial = 300;
-const velocidadMaxima = 650;
-const aceleracion = 8;
-
-let velocidadActual = velocidadInicial;
+let animacion = null;
 
 function distanciaAleatoria() {
-  const tiempoMinimo = 1.15;
-  const tiempoMaximo = 1.65;
-
-  const tiempoEntreObstaculos =
-    tiempoMinimo + Math.random() * (tiempoMaximo - tiempoMinimo);
-
-  return velocidadActual * tiempoEntreObstaculos;
+  // La velocidad está medida en píxeles por fotograma.
+  // Convertimos segundos a fotogramas para obtener separaciones reales.
+  // Cada aparición tendrá una distancia distinta, entre 1.35 y 3 segundos.
+  const tiempoEntreObstaculos = 1.35 + Math.random() * 1.65;
+  return velocidadActual * 60 * tiempoEntreObstaculos;
 }
 
 const duracionSalto = 750;
 const alturaSalto = 120;
 
 function saltar() {
-  if (terminado || saltando) return;
-
-  // En celular no puede quedar agachado.
-  if (esCelular) {
-    dejarDeAgacharse();
-  } else if (agachado) {
-    return;
-  }
+  if (terminado || saltando || agachado) return;
 
   saltando = true;
   inicioSalto = performance.now();
 }
 
 function agacharse() {
-  // Agacharse está reservado exclusivamente para computadora.
-  if (esCelular || terminado || saltando) return;
+  if (terminado || saltando) return;
 
   agachado = true;
   jugador.classList.add("agachado");
@@ -891,8 +792,9 @@ function dejarDeAgacharse() {
 }
 
 function comprobarChoque(obstaculo, x, tipo) {
-  // En celular los obstáculos aéreos se pasan por debajo.
-  if (esCelular && tipo === "aereo") {
+  // Los obstáculos aéreos siempre se pasan caminando por debajo,
+  // tanto en computadora como en celular: no generan colisión.
+  if (tipo === "aereo") {
     return false;
   }
 
@@ -918,86 +820,102 @@ function comprobarChoque(obstaculo, x, tipo) {
   if (!choqueHorizontal) return false;
 
   if (tipo === "aereo") {
-    return !agachado;
+    const jugadorArriba = jugador.offsetTop;
+    const jugadorAbajo = jugador.offsetTop + jugador.offsetHeight;
+
+    const obstaculoArriba = obstaculo.offsetTop;
+    const obstaculoAbajo = obstaculo.offsetTop + obstaculo.offsetHeight;
+
+    return (
+      jugadorArriba < obstaculoAbajo &&
+      jugadorAbajo > obstaculoArriba
+    );
   }
 
-  return !saltando;
+  const alturaJugador = parseFloat(
+    window.getComputedStyle(jugador).height
+  );
+
+  const baseJugador = juego.clientHeight -
+    parseFloat(window.getComputedStyle(jugador).bottom);
+
+  const baseObstaculo = juego.clientHeight -
+    parseFloat(window.getComputedStyle(obstaculo).bottom);
+
+  const jugadorEnSuelo = !saltando && !agachado;
+
+  return jugadorEnSuelo &&
+    Math.abs(baseJugador - baseObstaculo) < alturaJugador;
 }
 
-function mover(ahora) {
+function mover(tiempo) {
   if (terminado) return;
 
   if (ultimoFotograma === null) {
-    ultimoFotograma = ahora;
+    ultimoFotograma = tiempo;
   }
 
-  const delta = Math.min((ahora - ultimoFotograma) / 1000, 0.05);
-  ultimoFotograma = ahora;
+  const delta = Math.min((tiempo - ultimoFotograma) / 16.67, 2);
+  ultimoFotograma = tiempo;
 
-  velocidadActual = Math.min(
-    velocidadActual + aceleracion * delta,
-    velocidadMaxima
-  );
+  velocidadActual += 0.0005 * delta;
 
   if (saltando) {
-    const progreso = Math.min(
-      (ahora - inicioSalto) / duracionSalto,
-      1
-    );
-
-    const altura = Math.sin(progreso * Math.PI) * alturaSalto;
-    jugador.style.bottom = (25 + altura) + "px";
+    const progreso = (tiempo - inicioSalto) / duracionSalto;
 
     if (progreso >= 1) {
       saltando = false;
       jugador.style.bottom = "25px";
+    } else {
+      const altura = Math.sin(progreso * Math.PI) * alturaSalto;
+      jugador.style.bottom = (25 + altura) + "px";
     }
   }
 
   obstaculos.forEach(function(obstaculo) {
-    if (terminado) return;
-
     obstaculo.x += velocidadActual * delta;
+    obstaculo.elemento.style.right = obstaculo.x + "px";
 
-    const anchoObstaculo = obstaculo.elemento.offsetWidth;
+    if (obstaculo.x > juego.clientWidth) {
+      // Reincorporamos el obstáculo detrás del que está más alejado,
+      // para que nunca reaparezca pegado a otro.
+      const masAlejado = Math.min(
+        ...obstaculos
+          .filter(function(otro) {
+            return otro !== obstaculo;
+          })
+          .map(function(otro) {
+            return otro.x;
+          })
+      );
 
-    if (obstaculo.x > juego.clientWidth + anchoObstaculo) {
-      const posiciones = obstaculos.map(function(o) {
-        return o.x;
-      });
-
-      obstaculo.x = Math.min(...posiciones) - distanciaAleatoria();
+      obstaculo.x = masAlejado - distanciaAleatoria();
 
       puntos++;
       document.getElementById("puntos").textContent = puntos;
     }
-
-    obstaculo.elemento.style.right = obstaculo.x + "px";
 
     if (comprobarChoque(
       obstaculo.elemento,
       obstaculo.x,
       obstaculo.tipo
     )) {
-      terminar();
+      terminarJuego();
     }
   });
 
-  if (terminado) return;
-
-  animacion = requestAnimationFrame(mover);
+  if (!terminado) {
+    animacion = requestAnimationFrame(mover);
+  }
 }
 
-function terminar() {
+function terminarJuego() {
   if (terminado) return;
 
   terminado = true;
-  dejarDeAgacharse();
-
   cancelAnimationFrame(animacion);
-  detenerMusica();
 
-  globoOuch.classList.add("visible");
+  detenerMusica();
 
   const audioPerdedor =
     personajeElegido === "belen" ? audioBelen : audioRodrigo;
@@ -1015,6 +933,8 @@ function terminar() {
 
   document.getElementById("mensaje").textContent =
     "¡GAME OVER!";
+
+  globoOuch.classList.add("visible");
 
   setTimeout(function() {
     globoOuch.classList.remove("visible");
@@ -1088,9 +1008,6 @@ function reiniciar() {
 // CONTROLES DE COMPUTADORA
 
 document.addEventListener("keydown", function(e) {
-  // En celular no se aceptan teclas.
-  if (esCelular) return;
-
   if (e.code === "Space" || e.code === "ArrowUp") {
     e.preventDefault();
     saltar();
@@ -1103,8 +1020,6 @@ document.addEventListener("keydown", function(e) {
 });
 
 document.addEventListener("keyup", function(e) {
-  if (esCelular) return;
-
   if (e.code === "ArrowDown") {
     dejarDeAgacharse();
   }
@@ -1112,15 +1027,10 @@ document.addEventListener("keyup", function(e) {
 
 window.addEventListener("blur", dejarDeAgacharse);
 
-// CONTROL TÁCTIL: SOLO TOCAR PARA SALTAR
+// CONTROL TÁCTIL: TOCAR EL JUEGO PARA SALTAR
 
 juego.addEventListener("pointerdown", function(e) {
-  if (terminado || !esCelular) return;
-
-  // Solo se acepta el toque de pantalla.
-  if (e.pointerType !== "touch" && e.pointerType !== "pen") {
-    return;
-  }
+  if (terminado) return;
 
   e.preventDefault();
   saltar();
