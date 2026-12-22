@@ -1,0 +1,1067 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>La carrera de los comploters</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  text-align: center;
+  background: #fff5e8;
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 15px;
+  overflow-x: hidden;
+  user-select: none;
+}
+
+h1 {
+  color: #bd2638;
+  font-size: clamp(22px, 5vw, 34px);
+}
+
+.subtitulo {
+  color: #398b7b;
+  font-size: clamp(17px, 4vw, 23px);
+  font-weight: bold;
+  margin-top: -8px;
+  margin-bottom: 20px;
+}
+
+#seleccion {
+  max-width: 800px;
+  margin: 25px auto;
+  padding: 20px;
+  background: #fffaf0;
+  border: 3px solid #398b7b;
+  border-radius: 16px;
+}
+
+#personajes {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  flex-wrap: wrap;
+  margin: 20px 0;
+}
+
+.personaje {
+  width: 180px;
+  padding: 12px;
+  border: 4px solid #d9c9ad;
+  border-radius: 16px;
+  background: white;
+  cursor: pointer;
+}
+
+.personaje.elegido {
+  border-color: #168b65;
+  background: #e5f5e9;
+  box-shadow: 0 0 0 3px #a8d8b5;
+}
+
+.personaje img {
+  width: 130px;
+  height: 150px;
+  object-fit: contain;
+}
+
+.personaje h3 {
+  color: #bd2638;
+  margin: 8px 0 2px;
+}
+
+#zonaJuego[hidden] {
+  display: none;
+}
+
+#juego {
+  width: 100%;
+  max-width: 800px;
+  height: clamp(160px, 38vh, 250px);
+  margin: 20px auto;
+  position: relative;
+  overflow: hidden;
+  border: 4px solid #398b7b;
+  border-radius: 16px;
+  background: linear-gradient(to bottom,
+    #b9e5eb 0%,
+    #d8f0ed 48%,
+    #f5dfb5 49%,
+    #f9eacb 100%);
+  box-shadow: 0 4px 0 #c77b78;
+  touch-action: none;
+}
+
+.sol {
+  position: absolute;
+  top: 22px;
+  right: 100px;
+  font-size: 35px;
+  opacity: 0.65;
+  z-index: 0;
+}
+
+.nube {
+  position: absolute;
+  top: 42px;
+  left: 110px;
+  font-size: 30px;
+  opacity: 0.65;
+  z-index: 0;
+}
+
+.nube2 {
+  position: absolute;
+  top: 70px;
+  right: 220px;
+  font-size: 25px;
+  opacity: 0.55;
+  z-index: 0;
+}
+
+.guirnalda {
+  position: absolute;
+  top: -8px;
+  left: -5%;
+  width: 110%;
+  height: 45px;
+  border-bottom: 3px solid #6c9b79;
+  border-radius: 0 0 50% 50%;
+  z-index: 5;
+  opacity: 0.75;
+}
+
+.luz {
+  position: absolute;
+  top: 23px;
+  font-size: 13px;
+  opacity: 0.7;
+  animation: brillar 1s infinite alternate;
+}
+
+.luz1 { left: 5%; }
+.luz2 { left: 17%; animation-delay: .3s; }
+.luz3 { left: 29%; animation-delay: .6s; }
+.luz4 { left: 41%; animation-delay: .2s; }
+.luz5 { left: 53%; animation-delay: .5s; }
+.luz6 { left: 65%; animation-delay: .1s; }
+.luz7 { left: 77%; animation-delay: .4s; }
+.luz8 { left: 89%; animation-delay: .7s; }
+
+@keyframes brillar {
+  from { opacity: .45; }
+  to { opacity: .8; }
+}
+
+.estrella {
+  position: absolute;
+  font-size: 15px;
+  opacity: 0.5;
+  z-index: 0;
+}
+
+.estrella1 { top: 80px; left: 35px; }
+.estrella2 { top: 115px; right: 100px; }
+.estrella3 { top: 95px; right: 260px; }
+
+.copo {
+  position: absolute;
+  color: white;
+  font-size: 15px;
+  opacity: 0.65;
+  z-index: 0;
+}
+
+.copo1 { top: 125px; left: 180px; }
+.copo2 { top: 100px; right: 180px; }
+
+.palmera {
+  position: absolute;
+  bottom: 25px;
+  right: 5px;
+  font-size: 70px;
+  z-index: 1;
+  opacity: 0.7;
+}
+
+.palmera2 {
+  position: absolute;
+  bottom: 25px;
+  left: 5px;
+  font-size: 60px;
+  z-index: 1;
+  opacity: 0.7;
+}
+
+.regalo {
+  position: absolute;
+  bottom: 30px;
+  left: 43%;
+  font-size: 25px;
+  z-index: 1;
+  opacity: 0.65;
+}
+
+.regalo2 {
+  position: absolute;
+  bottom: 30px;
+  right: 27%;
+  font-size: 22px;
+  z-index: 1;
+  opacity: 0.65;
+}
+
+.baston {
+  position: absolute;
+  bottom: 30px;
+  left: 25%;
+  font-size: 23px;
+  z-index: 1;
+  opacity: 0.65;
+}
+
+.bola {
+  position: absolute;
+  top: 75px;
+  right: 30px;
+  font-size: 22px;
+  opacity: 0.6;
+  z-index: 0;
+}
+
+#suelo {
+  position: absolute;
+  bottom: 0;
+  height: 30px;
+  width: 100%;
+  background: #ead2a4;
+  border-top: 3px solid #d5b77f;
+  z-index: 2;
+}
+
+/* JUGADOR */
+
+#jugador {
+  width: 130px;
+  height: 150px;
+  object-fit: contain;
+  position: absolute;
+  bottom: 25px;
+  left: 8%;
+  z-index: 4;
+  transform-origin: bottom center;
+  will-change: bottom, transform;
+}
+
+#jugador.agachado {
+  transform: scaleY(0.45);
+}
+
+/* OBSTÁCULOS */
+
+.obstaculo {
+  width: 110px;
+  height: 125px;
+  object-fit: contain;
+  position: absolute;
+  bottom: 25px;
+  z-index: 4;
+  will-change: right;
+}
+
+.obstaculoAereo {
+  bottom: 90px;
+}
+
+/* GLOBO DE HISTORIETA */
+
+#globoOuch {
+  display: none;
+  position: absolute;
+  z-index: 10;
+  left: 22%;
+  top: 22%;
+  width: 125px;
+  height: 105px;
+  background: #ffeb38;
+  color: #e21d2b;
+  font-size: 27px;
+  font-weight: 1000;
+  font-style: italic;
+  text-shadow: 1px 2px white;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-12deg);
+  clip-path: polygon(
+    50% 0%, 60% 17%, 78% 5%, 77% 25%,
+    100% 22%, 86% 42%, 100% 55%,
+    81% 65%, 91% 88%, 67% 82%,
+    54% 100%, 43% 81%, 20% 94%,
+    23% 72%, 0% 68%, 15% 49%,
+    0% 32%, 24% 30%, 20% 8%,
+    40% 19%
+  );
+  animation: aparecerOuch .25s ease-out;
+}
+
+#globoOuch.visible {
+  display: flex;
+}
+
+@keyframes aparecerOuch {
+  0% {
+    transform: scale(0.2) rotate(-25deg);
+  }
+  75% {
+    transform: scale(1.2) rotate(-8deg);
+  }
+  100% {
+    transform: scale(1) rotate(-12deg);
+  }
+}
+
+/* CELULAR EN VERTICAL */
+
+@media (max-width: 600px) {
+  body {
+    padding: 8px;
+  }
+
+  h1 {
+    font-size: clamp(20px, 5vw, 28px);
+    margin: 8px 0;
+  }
+
+  .subtitulo {
+    font-size: clamp(15px, 4vw, 20px);
+    margin: 0 0 12px;
+  }
+
+  #seleccion {
+    margin: 12px auto;
+    padding: 12px;
+  }
+
+  #juego {
+    height: clamp(150px, 34svh, 220px);
+    margin: 10px auto;
+  }
+
+  #jugador {
+    width: 110px;
+    height: 130px;
+  }
+
+  .obstaculo {
+    width: 95px;
+    height: 110px;
+  }
+
+  .obstaculoAereo {
+    bottom: 90px;
+  }
+
+  .palmera { font-size: 60px; }
+  .palmera2 { font-size: 50px; }
+
+  .personaje {
+    width: 145px;
+  }
+
+  .personaje img {
+    width: 110px;
+    height: 130px;
+  }
+
+  #globoOuch {
+    width: 110px;
+    height: 95px;
+    font-size: 24px;
+    left: 24%;
+    top: 20%;
+  }
+}
+
+/* CELULAR EN HORIZONTAL */
+
+@media screen and (orientation: landscape) and (max-height: 500px) {
+  body {
+    padding: 3px 6px;
+    overflow-y: auto;
+  }
+
+  h1 {
+    font-size: 19px;
+    margin: 2px 0;
+  }
+
+  .subtitulo {
+    font-size: 14px;
+    margin: 0 0 4px;
+  }
+
+  #seleccion {
+    margin: 5px auto;
+    padding: 8px;
+  }
+
+  #seleccion h2 {
+    font-size: 19px;
+    margin: 4px 0;
+  }
+
+  #seleccion p {
+    margin: 4px 0;
+    font-size: 13px;
+  }
+
+  #personajes {
+    gap: 12px;
+    margin: 6px 0;
+  }
+
+  .personaje {
+    width: 125px;
+    padding: 5px;
+    border-width: 3px;
+  }
+
+  .personaje img {
+    width: 75px;
+    height: 75px;
+  }
+
+  .personaje h3 {
+    font-size: 15px;
+    margin: 2px 0;
+  }
+
+  #zonaJuego > p {
+    font-size: 12px;
+    margin: 2px 0;
+  }
+
+  #juego {
+    width: calc(100vw - 12px);
+    max-width: none;
+    height: clamp(135px, 55svh, 220px);
+    min-height: 0;
+    margin: 4px auto;
+    border-width: 3px;
+    border-radius: 10px;
+  }
+
+  #jugador {
+    width: 85px;
+    height: 100px;
+    bottom: 20px;
+  }
+
+  .obstaculo {
+    width: 75px;
+    height: 90px;
+    bottom: 20px;
+  }
+
+  .obstaculoAereo {
+    bottom: 72px;
+  }
+
+  #suelo {
+    height: 25px;
+  }
+
+  .palmera {
+    font-size: 45px;
+    bottom: 20px;
+  }
+
+  .palmera2 {
+    font-size: 40px;
+    bottom: 20px;
+  }
+
+  .regalo, .regalo2, .baston {
+    bottom: 23px;
+    font-size: 18px;
+  }
+
+  .sol {
+    top: 8px;
+    font-size: 25px;
+  }
+
+  .nube {
+    top: 15px;
+    font-size: 22px;
+  }
+
+  .nube2 {
+    top: 30px;
+    font-size: 18px;
+  }
+
+  .guirnalda {
+    height: 30px;
+  }
+
+  .luz {
+    top: 15px;
+    font-size: 10px;
+  }
+
+  .estrella {
+    font-size: 11px;
+  }
+
+  .estrella1 { top: 45px; }
+  .estrella2 { top: 65px; }
+  .estrella3 { top: 55px; }
+
+  .copo {
+    font-size: 11px;
+  }
+
+  .copo1 { top: 65px; }
+  .copo2 { top: 55px; }
+
+  .bola {
+    top: 40px;
+    font-size: 16px;
+  }
+
+  #globoOuch {
+    width: 85px;
+    height: 75px;
+    font-size: 19px;
+    left: 24%;
+    top: 18%;
+  }
+
+  #zonaJuego h2 {
+    font-size: 17px;
+    margin: 3px 0;
+  }
+
+  #mensaje {
+    font-size: 12px;
+    margin: 2px 0;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎄 ¡La carrera de los comploters! 🌴</h1>
+<p class="subtitulo">¡Feliz Navidad los amamos!</p>
+
+<div id="seleccion">
+  <h2 id="tituloSeleccion">🏁 ¿Quién va a correr?</h2>
+  <p>Elegí a tu corredor:</p>
+
+  <div id="personajes">
+
+    <div class="personaje elegido"
+         onclick="seleccionarPersonaje('belen')"
+         id="opcionBelen">
+      <img src="belen%20corredora.png" alt="Belén">
+      <h3>Belén</h3>
+    </div>
+
+    <div class="personaje"
+         onclick="seleccionarPersonaje('rodrigo')"
+         id="opcionRodrigo">
+      <img src="rodrigo%20corredor.png" alt="Rodrigo">
+      <h3>Rodrigo</h3>
+    </div>
+
+  </div>
+</div>
+
+<div id="zonaJuego" hidden>
+
+  <p>Esperamos les guste este regalito a la distancia</p>
+
+  <div id="juego">
+
+    <div class="sol">☀️</div>
+    <div class="nube">☁️</div>
+    <div class="nube2">☁️</div>
+
+    <div class="guirnalda"></div>
+
+    <div class="luz luz1">🔴</div>
+    <div class="luz luz2">🟡</div>
+    <div class="luz luz3">🔵</div>
+    <div class="luz luz4">🟢</div>
+    <div class="luz luz5">🔴</div>
+    <div class="luz luz6">🟡</div>
+    <div class="luz luz7">🔵</div>
+    <div class="luz luz8">🟢</div>
+
+    <div class="estrella estrella1">⭐</div>
+    <div class="estrella estrella2">✨</div>
+    <div class="estrella estrella3">⭐</div>
+
+    <div class="copo copo1">❄️</div>
+    <div class="copo copo2">❄️</div>
+
+    <div class="bola">🔴</div>
+
+    <div class="palmera2">🌴</div>
+    <div class="palmera">🎄</div>
+
+    <div class="regalo">🎁</div>
+    <div class="regalo2">🎁</div>
+    <div class="baston">🍬</div>
+
+    <img id="jugador" src="belen%20corredora.png" alt="Corredor">
+
+    <div id="globoOuch">OUCH!</div>
+
+    <img class="obstaculo" id="obstaculoRodrigo"
+         src="elfo%20rodrigo.png" alt="Elfo Rodrigo">
+
+    <img class="obstaculo" id="obstaculoValentina"
+         src="elfo%20valentina.png" alt="Elfo Valentina">
+
+    <img class="obstaculo" id="obstaculoJulieta"
+         src="elfo%20julieta.png" alt="Elfo Julieta">
+
+    <img class="obstaculo obstaculoAereo" id="obstaculoHugo"
+         src="elfo%20hugo.png" alt="Elfo Hugo">
+
+    <img class="obstaculo" id="obstaculoAdrian"
+         src="adrian%20arbol.png" alt="Adrián Árbol">
+
+    <img class="obstaculo obstaculoAereo" id="obstaculoSusana"
+         src="susana%20reno.png" alt="Susana Reno">
+
+    <img class="obstaculo" id="obstaculoFacundo"
+         src="facundo%20reno.png" alt="Facundo Reno">
+
+    <img class="obstaculo" id="obstaculoIngrid"
+         src="elfo%20ingrid.png" alt="Elfo Ingrid">
+
+    <div id="suelo"></div>
+
+  </div>
+
+  <h2>⭐ Puntos: <span id="puntos">0</span></h2>
+  <p id="mensaje">¡A jugar!</p>
+
+  <p>⬆ Deslizá hacia arriba para saltar · ⬇ Deslizá hacia abajo para agacharte</p>
+
+</div>
+
+<audio id="audioBelen" src="audio%20belen.ogg" preload="auto"></audio>
+<audio id="audioRodrigo" src="audio%20rodrigo.ogg" preload="auto"></audio>
+<audio id="audioJuego" src="audio%20juego.m4a" preload="auto" loop></audio>
+
+<script>
+
+const jugador = document.getElementById("jugador");
+const juego = document.getElementById("juego");
+const globoOuch = document.getElementById("globoOuch");
+const audioBelen = document.getElementById("audioBelen");
+const audioRodrigo = document.getElementById("audioRodrigo");
+const audioJuego = document.getElementById("audioJuego");
+
+let personajeElegido = "belen";
+
+function prepararAudio() {
+  const audios = [audioBelen, audioRodrigo];
+
+  audios.forEach(function(audio) {
+    audio.pause();
+    audio.currentTime = 0;
+    audio.muted = true;
+
+    const promesa = audio.play();
+
+    if (promesa !== undefined) {
+      promesa.then(function() {
+        audio.pause();
+        audio.currentTime = 0;
+        audio.muted = false;
+      }).catch(function(error) {
+        audio.muted = false;
+        console.log("No se pudo preparar el audio:", error);
+      });
+    } else {
+      audio.pause();
+      audio.currentTime = 0;
+      audio.muted = false;
+    }
+  });
+}
+
+function iniciarMusica() {
+  audioJuego.pause();
+  audioJuego.currentTime = 0;
+
+  const reproduccion = audioJuego.play();
+
+  if (reproduccion !== undefined) {
+    reproduccion.catch(function(error) {
+      console.log("No se pudo reproducir la música de fondo:", error);
+    });
+  }
+}
+
+function detenerMusica() {
+  audioJuego.pause();
+  audioJuego.currentTime = 0;
+}
+
+function seleccionarPersonaje(personaje) {
+  personajeElegido = personaje;
+
+  document.getElementById("opcionBelen")
+    .classList.toggle("elegido", personaje === "belen");
+
+  document.getElementById("opcionRodrigo")
+    .classList.toggle("elegido", personaje === "rodrigo");
+
+  comenzarJuego();
+}
+
+function comenzarJuego() {
+  prepararAudio();
+
+  if (personajeElegido === "belen") {
+    jugador.src = "belen%20corredora.png";
+    jugador.alt = "Belén";
+  } else {
+    jugador.src = "rodrigo%20corredor.png";
+    jugador.alt = "Rodrigo";
+  }
+
+  document.getElementById("seleccion").hidden = true;
+  document.getElementById("zonaJuego").hidden = false;
+
+  iniciarMusica();
+  reiniciar();
+}
+
+const obstaculos = [
+  {
+    elemento: document.getElementById("obstaculoRodrigo"),
+    x: 0,
+    tipo: "suelo"
+  },
+  {
+    elemento: document.getElementById("obstaculoValentina"),
+    x: -450,
+    tipo: "suelo"
+  },
+  {
+    elemento: document.getElementById("obstaculoJulieta"),
+    x: -900,
+    tipo: "suelo"
+  },
+  {
+    elemento: document.getElementById("obstaculoHugo"),
+    x: -1350,
+    tipo: "aereo"
+  },
+  {
+    elemento: document.getElementById("obstaculoAdrian"),
+    x: -1800,
+    tipo: "suelo"
+  },
+  {
+    elemento: document.getElementById("obstaculoSusana"),
+    x: -2250,
+    tipo: "aereo"
+  },
+  {
+    elemento: document.getElementById("obstaculoFacundo"),
+    x: -2700,
+    tipo: "suelo"
+  },
+  {
+    elemento: document.getElementById("obstaculoIngrid"),
+    x: -3150,
+    tipo: "suelo"
+  }
+];
+
+let puntos = 0;
+let saltando = false;
+let agachado = false;
+let terminado = false;
+let animacion = null;
+let inicioSalto = 0;
+let ultimoFotograma = null;
+
+const velocidadInicial = 300;
+const velocidadMaxima = 650;
+const aceleracion = 8;
+
+let velocidadActual = velocidadInicial;
+
+const duracionSalto = 750;
+const alturaSalto = 120;
+
+function saltar() {
+  if (terminado || saltando || agachado) return;
+
+  saltando = true;
+  inicioSalto = performance.now();
+}
+
+function agacharse() {
+  if (terminado || saltando) return;
+
+  agachado = true;
+  jugador.classList.add("agachado");
+}
+
+function dejarDeAgacharse() {
+  agachado = false;
+  jugador.classList.remove("agachado");
+}
+
+function comprobarChoque(obstaculo, x, tipo) {
+  const ancho = juego.clientWidth;
+  const anchoObstaculo = obstaculo.offsetWidth;
+
+  const jugadorIzquierda =
+    jugador.offsetLeft + jugador.offsetWidth * 0.30;
+
+  const jugadorDerecha =
+    jugador.offsetLeft + jugador.offsetWidth * 0.70;
+
+  const obstaculoIzquierda =
+    ancho - x - anchoObstaculo + anchoObstaculo * 0.30;
+
+  const obstaculoDerecha =
+    ancho - x - anchoObstaculo + anchoObstaculo * 0.70;
+
+  const choqueHorizontal =
+    obstaculoIzquierda < jugadorDerecha &&
+    obstaculoDerecha > jugadorIzquierda;
+
+  if (!choqueHorizontal) return false;
+
+  if (tipo === "aereo") {
+    return !agachado;
+  }
+
+  return !saltando;
+}
+
+function mover(ahora) {
+  if (terminado) return;
+
+  if (ultimoFotograma === null) {
+    ultimoFotograma = ahora;
+  }
+
+  const delta = Math.min((ahora - ultimoFotograma) / 1000, 0.05);
+  ultimoFotograma = ahora;
+
+  velocidadActual = Math.min(
+    velocidadActual + aceleracion * delta,
+    velocidadMaxima
+  );
+
+  if (saltando) {
+    const progreso = Math.min(
+      (ahora - inicioSalto) / duracionSalto,
+      1
+    );
+
+    const altura = Math.sin(progreso * Math.PI) * alturaSalto;
+    jugador.style.bottom = (25 + altura) + "px";
+
+    if (progreso >= 1) {
+      saltando = false;
+      jugador.style.bottom = "25px";
+    }
+  }
+
+  obstaculos.forEach(function(obstaculo) {
+    if (terminado) return;
+
+    obstaculo.x += velocidadActual * delta;
+
+    const anchoObstaculo = obstaculo.elemento.offsetWidth;
+
+    if (obstaculo.x > juego.clientWidth + anchoObstaculo) {
+      const posiciones = obstaculos.map(function(o) {
+        return o.x;
+      });
+
+      obstaculo.x = Math.min(...posiciones) - 450;
+
+      puntos++;
+      document.getElementById("puntos").textContent = puntos;
+    }
+
+    obstaculo.elemento.style.right = obstaculo.x + "px";
+
+    if (comprobarChoque(
+      obstaculo.elemento,
+      obstaculo.x,
+      obstaculo.tipo
+    )) {
+      terminar();
+    }
+  });
+
+  if (terminado) return;
+
+  animacion = requestAnimationFrame(mover);
+}
+
+function terminar() {
+  if (terminado) return;
+
+  terminado = true;
+  dejarDeAgacharse();
+
+  cancelAnimationFrame(animacion);
+  detenerMusica();
+
+  globoOuch.classList.add("visible");
+
+  const audioPerdedor =
+    personajeElegido === "belen" ? audioBelen : audioRodrigo;
+
+  audioPerdedor.muted = false;
+  audioPerdedor.currentTime = 0;
+
+  const reproduccion = audioPerdedor.play();
+
+  if (reproduccion !== undefined) {
+    reproduccion.catch(function(error) {
+      console.log("Error al reproducir el audio:", error);
+    });
+  }
+
+  document.getElementById("mensaje").textContent =
+    "¡GAME OVER!";
+
+  setTimeout(function() {
+    globoOuch.classList.remove("visible");
+
+    document.getElementById("zonaJuego").hidden = true;
+    document.getElementById("seleccion").hidden = false;
+
+    document.getElementById("tituloSeleccion").textContent =
+      "💥 ¡Perdiste! ¿Quién corre ahora?";
+  }, 1100);
+}
+
+function reiniciar() {
+  cancelAnimationFrame(animacion);
+
+  globoOuch.classList.remove("visible");
+
+  audioBelen.pause();
+  audioBelen.currentTime = 0;
+  audioBelen.muted = false;
+
+  audioRodrigo.pause();
+  audioRodrigo.currentTime = 0;
+  audioRodrigo.muted = false;
+
+  puntos = 0;
+  terminado = false;
+  saltando = false;
+  ultimoFotograma = null;
+
+  velocidadActual = velocidadInicial;
+
+  dejarDeAgacharse();
+
+  obstaculos.forEach(function(obstaculo, indice) {
+    obstaculo.x = indice * -450;
+    obstaculo.elemento.style.right = obstaculo.x + "px";
+  });
+
+  jugador.style.bottom = "25px";
+
+  document.getElementById("puntos").textContent = "0";
+  document.getElementById("mensaje").textContent = "¡A jugar!";
+
+  animacion = requestAnimationFrame(mover);
+}
+
+// CONTROLES DE COMPUTADORA
+
+document.addEventListener("keydown", function(e) {
+  if (e.code === "Space" || e.code === "ArrowUp") {
+    e.preventDefault();
+    saltar();
+  }
+
+  if (e.code === "ArrowDown") {
+    e.preventDefault();
+    agacharse();
+  }
+});
+
+document.addEventListener("keyup", function(e) {
+  if (e.code === "ArrowDown") {
+    dejarDeAgacharse();
+  }
+});
+
+window.addEventListener("blur", dejarDeAgacharse);
+
+// CONTROLES DE CELULAR: DESLIZAR
+
+let inicioToqueX = 0;
+let inicioToqueY = 0;
+
+juego.addEventListener("touchstart", function(e) {
+  if (terminado) return;
+
+  const toque = e.changedTouches[0];
+
+  inicioToqueX = toque.clientX;
+  inicioToqueY = toque.clientY;
+
+}, { passive: true });
+
+juego.addEventListener("touchend", function(e) {
+  if (terminado) return;
+
+  const toque = e.changedTouches[0];
+
+  const diferenciaX = toque.clientX - inicioToqueX;
+  const diferenciaY = toque.clientY - inicioToqueY;
+
+  if (Math.abs(diferenciaY) < 25) return;
+
+  if (Math.abs(diferenciaX) > Math.abs(diferenciaY)) return;
+
+  if (diferenciaY < 0) {
+    saltar();
+  } else {
+    agacharse();
+
+    setTimeout(function() {
+      dejarDeAgacharse();
+    }, 650);
+  }
+
+}, { passive: true });
+
+juego.addEventListener("contextmenu", function(e) {
+  e.preventDefault();
+});
+
+</script>
+
+</body>
+</html>
