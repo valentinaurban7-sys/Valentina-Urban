@@ -292,6 +292,22 @@ h1 {
   bottom: 110px;
 }
 
+/* REGALO 1 COLECCIONABLE */
+
+.regaloColeccionable {
+  width: 56px;
+  height: 66px;
+  object-fit: contain;
+  position: absolute;
+  bottom: 32px;
+  z-index: 4;
+  will-change: right;
+}
+
+.regaloColeccionableSalto {
+  bottom: 105px;
+}
+
 /* GLOBO DE HISTORIETA */
 
 #globoOuch {
@@ -408,6 +424,15 @@ h1 {
     bottom: 110px;
   }
 
+  .regaloColeccionable {
+    width: 46px;
+    height: 54px;
+  }
+
+  .regaloColeccionableSalto {
+    bottom: 105px;
+  }
+
   .palmera { font-size: 60px; }
   .palmera2 { font-size: 50px; }
 
@@ -512,6 +537,16 @@ h1 {
 
   .obstaculoAereo {
     bottom: 90px;
+  }
+
+  .regaloColeccionable {
+    width: 38px;
+    height: 44px;
+    bottom: 26px;
+  }
+
+  .regaloColeccionableSalto {
+    bottom: 85px;
   }
 
   #suelo {
@@ -695,6 +730,7 @@ h1 {
 
   </div>
 
+  <h2>⭐ Puntos: <span id="puntos">0</span></h2>
   <p id="mensaje">¡A jugar!</p>
 
   <p>⬆ Tocá la pantalla para saltar</p>
@@ -823,6 +859,54 @@ const obstaculos = [
   { elemento: document.getElementById("obstaculoIngrid"), x: -3150, tipo: "suelo" }
 ];
 
+let regalos = [];
+let tiempoProximoRegalo = intervaloRegaloAleatorio();
+
+function intervaloRegaloAleatorio() {
+  return 5 + Math.floor(Math.random() * 3); // 5, 6 o 7 segundos
+}
+
+function crearRegalo1() {
+  const enSalto = Math.random() < 0.5;
+  const img = document.createElement("img");
+  img.className = "regaloColeccionable" + (enSalto ? " regaloColeccionableSalto" : "");
+  img.src = "regalo%201.png";
+  img.alt = "Regalo 1";
+  img.draggable = false;
+
+  const regalo = {
+    elemento: img,
+    x: -70,
+    recogido: false
+  };
+
+  img.style.right = regalo.x + "px";
+  juego.appendChild(img);
+  regalos.push(regalo);
+}
+
+function limpiarRegalos() {
+  regalos.forEach(function(regalo) {
+    regalo.elemento.remove();
+  });
+  regalos = [];
+}
+
+function comprobarRegalo(regalo) {
+  if (regalo.recogido) return false;
+
+  const jugadorRect = jugador.getBoundingClientRect();
+  const regaloRect = regalo.elemento.getBoundingClientRect();
+
+  return (
+    jugadorRect.left < regaloRect.right &&
+    jugadorRect.right > regaloRect.left &&
+    jugadorRect.top < regaloRect.bottom &&
+    jugadorRect.bottom > regaloRect.top
+  );
+}
+
+let puntos = 0;
 let saltando = false;
 let agachado = false;
 let terminado = false;
@@ -947,6 +1031,34 @@ function mover(ahora) {
 
   if (terminado) return;
 
+  tiempoProximoRegalo -= delta;
+  if (tiempoProximoRegalo <= 0) {
+    crearRegalo1();
+    tiempoProximoRegalo = intervaloRegaloAleatorio();
+  }
+
+  for (let i = regalos.length - 1; i >= 0; i--) {
+    const regalo = regalos[i];
+    regalo.x += velocidadActual * delta;
+    regalo.elemento.style.right = regalo.x + "px";
+
+    if (comprobarRegalo(regalo)) {
+      regalo.recogido = true;
+      puntos += 1;
+      document.getElementById("puntos").textContent = puntos;
+      regalo.elemento.remove();
+      regalos.splice(i, 1);
+      continue;
+    }
+
+    if (regalo.x > juego.clientWidth + 80) {
+      regalo.elemento.remove();
+      regalos.splice(i, 1);
+    }
+  }
+
+  if (terminado) return;
+
   animacion = requestAnimationFrame(mover);
 }
 
@@ -1014,13 +1126,16 @@ function reiniciar() {
   audioRodrigo.currentTime = 0;
   audioRodrigo.muted = false;
 
+  puntos = 0;
   terminado = false;
   saltando = false;
   ultimoFotograma = null;
+  tiempoProximoRegalo = intervaloRegaloAleatorio();
 
   velocidadActual = velocidadInicial;
 
   dejarDeAgacharse();
+  limpiarRegalos();
 
   mezclarObstaculos();
 
@@ -1039,6 +1154,7 @@ function reiniciar() {
 
   jugador.style.bottom = "25px";
 
+  document.getElementById("puntos").textContent = "0";
   document.getElementById("mensaje").textContent = "¡A jugar!";
 
   animacion = requestAnimationFrame(mover);
