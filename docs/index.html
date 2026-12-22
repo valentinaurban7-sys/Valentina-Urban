@@ -735,7 +735,6 @@ const audioBelen = document.getElementById("audioBelen");
 const audioRodrigo = document.getElementById("audioRodrigo");
 const audioJuego = document.getElementById("audioJuego");
 
-// Detectar dispositivos táctiles.
 const esCelular =
   window.matchMedia("(pointer: coarse)").matches ||
   navigator.maxTouchPoints > 0 ||
@@ -747,45 +746,51 @@ function prepararAudio() {
   const audios = [audioBelen, audioRodrigo];
 
   audios.forEach(function(audio) {
-    audio.pause();
-    audio.currentTime = 0;
-    audio.muted = true;
+    try {
+      audio.pause();
+      audio.currentTime = 0;
+      audio.muted = true;
 
-    const promesa = audio.play();
+      const promesa = audio.play();
 
-    if (promesa !== undefined) {
-      promesa.then(function() {
+      if (promesa !== undefined) {
+        promesa.then(function() {
+          audio.pause();
+          audio.currentTime = 0;
+          audio.muted = false;
+        }).catch(function(error) {
+          audio.muted = false;
+          console.log("No se pudo preparar el audio:", error);
+        });
+      } else {
         audio.pause();
         audio.currentTime = 0;
         audio.muted = false;
-      }).catch(function(error) {
-        audio.muted = false;
-        console.log("No se pudo preparar el audio:", error);
-      });
-    } else {
-      audio.pause();
-      audio.currentTime = 0;
-      audio.muted = false;
-    }
+      }
+    } catch (e) {}
   });
 }
 
 function iniciarMusica() {
-  audioJuego.pause();
-  audioJuego.currentTime = 0;
+  try {
+    audioJuego.pause();
+    audioJuego.currentTime = 0;
 
-  const reproduccion = audioJuego.play();
+    const reproduccion = audioJuego.play();
 
-  if (reproduccion !== undefined) {
-    reproduccion.catch(function(error) {
-      console.log("No se pudo reproducir la música de fondo:", error);
-    });
-  }
+    if (reproduccion !== undefined) {
+      reproduccion.catch(function(error) {
+        console.log("No se pudo reproducir la música de fondo:", error);
+      });
+    }
+  } catch (e) {}
 }
 
 function detenerMusica() {
-  audioJuego.pause();
-  audioJuego.currentTime = 0;
+  try {
+    audioJuego.pause();
+    audioJuego.currentTime = 0;
+  } catch (e) {}
 }
 
 function seleccionarPersonaje(personaje) {
@@ -801,14 +806,15 @@ function seleccionarPersonaje(personaje) {
 }
 
 function comenzarJuego() {
-  // Solicitar pantalla completa al elegir el corredor.
   const elementoPantalla = document.getElementById("zonaJuego");
 
-  if (!document.fullscreenElement && elementoPantalla.requestFullscreen) {
-    elementoPantalla.requestFullscreen().catch(function(error) {
-      console.log("El navegador no permitió la pantalla completa:", error);
-    });
-  }
+  try {
+    if (!document.fullscreenElement && elementoPantalla.requestFullscreen) {
+      elementoPantalla.requestFullscreen().catch(function(error) {
+        console.log("El navegador no permitió la pantalla completa:", error);
+      });
+    }
+  } catch (e) {}
 
   prepararAudio();
 
@@ -828,12 +834,11 @@ function comenzarJuego() {
 }
 
 const obstaculos = [
-  {
-    elemento: document.getElementById("obstaculoRodrigo"),
-    x: 0,
-    tipo: "suelo"
-  },
-  {
-    elemento: document.getElementById("obstaculoValentina"),
-    x: -450,
-    tipo: "suelo
+  { elemento: document.getElementById("obstaculoRodrigo"), x: 0, tipo: "suelo" },
+  { elemento: document.getElementById("obstaculoValentina"), x: -450, tipo: "suelo" },
+  { elemento: document.getElementById("obstaculoJulieta"), x: -900, tipo: "suelo" },
+  { elemento: document.getElementById("obstaculoHugo"), x: -1350, tipo: "aereo" },
+  { elemento: document.getElementById("obstaculoAdrian"), x: -1800, tipo: "suelo" },
+  { elemento: document.getElementById("obstaculoSusana"), x: -2250, tipo: "aereo" },
+  { elemento: document.getElementById("obstaculoFacundo"), x: -2700, tipo: "suelo" },
+  { elemento: document.getElementById("obstaculoIngrid"), x: -3150, tipo:
