@@ -31,7 +31,6 @@ img {
   -webkit-user-select: none;
   user-select: none;
   -webkit-user-drag: none;
-  pointer-events: none;
 }
 
 h1 {
@@ -715,7 +714,6 @@ const audioBelen = document.getElementById("audioBelen");
 const audioRodrigo = document.getElementById("audioRodrigo");
 const audioJuego = document.getElementById("audioJuego");
 
-// Bloquear menú contextual y arrastre en celular/PC
 document.addEventListener("contextmenu", function(e) {
   e.preventDefault();
 });
@@ -724,7 +722,6 @@ document.addEventListener("dragstart", function(e) {
   e.preventDefault();
 });
 
-// Detectar dispositivos táctiles.
 const esCelular =
   window.matchMedia("(pointer: coarse)").matches ||
   navigator.maxTouchPoints > 0 ||
@@ -790,7 +787,6 @@ function seleccionarPersonaje(personaje) {
 }
 
 function comenzarJuego() {
-  // Solicitar pantalla completa al elegir el corredor.
   const elementoPantalla = document.getElementById("zonaJuego");
 
   if (!document.fullscreenElement && elementoPantalla.requestFullscreen) {
@@ -817,46 +813,14 @@ function comenzarJuego() {
 }
 
 const obstaculos = [
-  {
-    elemento: document.getElementById("obstaculoRodrigo"),
-    x: 0,
-    tipo: "suelo"
-  },
-  {
-    elemento: document.getElementById("obstaculoValentina"),
-    x: -450,
-    tipo: "suelo"
-  },
-  {
-    elemento: document.getElementById("obstaculoJulieta"),
-    x: -900,
-    tipo: "suelo"
-  },
-  {
-    elemento: document.getElementById("obstaculoHugo"),
-    x: -1350,
-    tipo: "aereo"
-  },
-  {
-    elemento: document.getElementById("obstaculoAdrian"),
-    x: -1800,
-    tipo: "suelo"
-  },
-  {
-    elemento: document.getElementById("obstaculoSusana"),
-    x: -2250,
-    tipo: "aereo"
-  },
-  {
-    elemento: document.getElementById("obstaculoFacundo"),
-    x: -2700,
-    tipo: "suelo"
-  },
-  {
-    elemento: document.getElementById("obstaculoIngrid"),
-    x: -3150,
-    tipo: "suelo"
-  }
+  { elemento: document.getElementById("obstaculoRodrigo"), x: 0, tipo: "suelo" },
+  { elemento: document.getElementById("obstaculoValentina"), x: -450, tipo: "suelo" },
+  { elemento: document.getElementById("obstaculoJulieta"), x: -900, tipo: "suelo" },
+  { elemento: document.getElementById("obstaculoHugo"), x: -1350, tipo: "aereo" },
+  { elemento: document.getElementById("obstaculoAdrian"), x: -1800, tipo: "suelo" },
+  { elemento: document.getElementById("obstaculoSusana"), x: -2250, tipo: "aereo" },
+  { elemento: document.getElementById("obstaculoFacundo"), x: -2700, tipo: "suelo" },
+  { elemento: document.getElementById("obstaculoIngrid"), x: -3150, tipo: "suelo" }
 ];
 
 let saltando = false;
@@ -888,7 +852,6 @@ const alturaSalto = 120;
 function saltar() {
   if (terminado || saltando) return;
 
-  // En celular no puede quedar agachado.
   if (esCelular) {
     dejarDeAgacharse();
   } else if (agachado) {
@@ -900,7 +863,6 @@ function saltar() {
 }
 
 function agacharse() {
-  // Agacharse está reservado exclusivamente para computadora.
   if (esCelular || terminado || saltando) return;
 
   agachado = true;
@@ -913,21 +875,14 @@ function dejarDeAgacharse() {
 }
 
 function comprobarChoque(obstaculo, x, tipo) {
-
   const ancho = juego.clientWidth;
   const anchoObstaculo = obstaculo.offsetWidth;
 
-  const jugadorIzquierda =
-    jugador.offsetLeft + jugador.offsetWidth * 0.30;
+  const jugadorIzquierda = jugador.offsetLeft + jugador.offsetWidth * 0.30;
+  const jugadorDerecha = jugador.offsetLeft + jugador.offsetWidth * 0.70;
 
-  const jugadorDerecha =
-    jugador.offsetLeft + jugador.offsetWidth * 0.70;
-
-  const obstaculoIzquierda =
-    ancho - x - anchoObstaculo + anchoObstaculo * 0.30;
-
-  const obstaculoDerecha =
-    ancho - x - anchoObstaculo + anchoObstaculo * 0.70;
+  const obstaculoIzquierda = ancho - x - anchoObstaculo + anchoObstaculo * 0.30;
+  const obstaculoDerecha = ancho - x - anchoObstaculo + anchoObstaculo * 0.70;
 
   const choqueHorizontal =
     obstaculoIzquierda < jugadorDerecha &&
@@ -935,8 +890,6 @@ function comprobarChoque(obstaculo, x, tipo) {
 
   if (!choqueHorizontal) return false;
 
-  // Los obstáculos aéreos se pasan caminando por debajo.
-  // Solo hay choque si el jugador está saltando.
   if (tipo === "aereo") {
     return saltando;
   }
@@ -960,11 +913,7 @@ function mover(ahora) {
   );
 
   if (saltando) {
-    const progreso = Math.min(
-      (ahora - inicioSalto) / duracionSalto,
-      1
-    );
-
+    const progreso = Math.min((ahora - inicioSalto) / duracionSalto, 1);
     const altura = Math.sin(progreso * Math.PI) * alturaSalto;
     jugador.style.bottom = (25 + altura) + "px";
 
@@ -991,11 +940,7 @@ function mover(ahora) {
 
     obstaculo.elemento.style.right = obstaculo.x + "px";
 
-    if (comprobarChoque(
-      obstaculo.elemento,
-      obstaculo.x,
-      obstaculo.tipo
-    )) {
+    if (comprobarChoque(obstaculo.elemento, obstaculo.x, obstaculo.tipo)) {
       terminar();
     }
   });
@@ -1024,4 +969,117 @@ function terminar() {
 
   const reproduccion = audioPerdedor.play();
 
-  if (reproduccion !== undefined
+  if (reproduccion !== undefined) {
+    reproduccion.catch(function(error) {
+      console.log("Error al reproducir el audio:", error);
+    });
+  }
+
+  document.getElementById("mensaje").textContent = "¡GAME OVER!";
+
+  setTimeout(function() {
+    globoOuch.classList.remove("visible");
+
+    document.getElementById("zonaJuego").hidden = true;
+    document.getElementById("seleccion").hidden = false;
+
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(function(error) {
+        console.log("No se pudo salir de pantalla completa:", error);
+      });
+    }
+
+    document.getElementById("tituloSeleccion").textContent =
+      "💥 ¡Perdiste! ¿Quién corre ahora?";
+  }, 1100);
+}
+
+function mezclarObstaculos() {
+  for (let i = obstaculos.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [obstaculos[i], obstaculos[j]] = [obstaculos[j], obstaculos[i]];
+  }
+}
+
+function reiniciar() {
+  cancelAnimationFrame(animacion);
+
+  globoOuch.classList.remove("visible");
+
+  audioBelen.pause();
+  audioBelen.currentTime = 0;
+  audioBelen.muted = false;
+
+  audioRodrigo.pause();
+  audioRodrigo.currentTime = 0;
+  audioRodrigo.muted = false;
+
+  terminado = false;
+  saltando = false;
+  ultimoFotograma = null;
+
+  velocidadActual = velocidadInicial;
+
+  dejarDeAgacharse();
+
+  mezclarObstaculos();
+
+  let siguienteX = 0;
+
+  obstaculos.forEach(function(obstaculo, indice) {
+    if (indice === 0) {
+      obstaculo.x = 0;
+    } else {
+      siguienteX -= distanciaAleatoria();
+      obstaculo.x = siguienteX;
+    }
+
+    obstaculo.elemento.style.right = obstaculo.x + "px";
+  });
+
+  jugador.style.bottom = "25px";
+
+  document.getElementById("mensaje").textContent = "¡A jugar!";
+
+  animacion = requestAnimationFrame(mover);
+}
+
+document.addEventListener("keydown", function(e) {
+  if (esCelular) return;
+
+  if (e.code === "Space" || e.code === "ArrowUp") {
+    e.preventDefault();
+    saltar();
+  }
+
+  if (e.code === "ArrowDown") {
+    e.preventDefault();
+    agacharse();
+  }
+});
+
+document.addEventListener("keyup", function(e) {
+  if (esCelular) return;
+
+  if (e.code === "ArrowDown") {
+    dejarDeAgacharse();
+  }
+});
+
+window.addEventListener("blur", dejarDeAgacharse);
+
+juego.addEventListener("pointerdown", function(e) {
+  if (terminado || !esCelular) return;
+
+  if (e.pointerType !== "touch" && e.pointerType !== "pen") {
+    return;
+  }
+
+  e.preventDefault();
+  saltar();
+});
+
+</script>
+
+</body>
+</html>
