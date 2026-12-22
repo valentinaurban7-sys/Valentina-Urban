@@ -3,7 +3,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>La carrera de los comploters</title>
 
 <style>
@@ -75,17 +75,6 @@ h1 {
   margin: 8px 0 2px;
 }
 
-#botonComenzar {
-  background: #168b65;
-  color: white;
-  border: none;
-  border-radius: 12px;
-  padding: 16px 30px;
-  font-size: 20px;
-  font-weight: bold;
-  cursor: pointer;
-}
-
 #zonaJuego[hidden] {
   display: none;
 }
@@ -93,7 +82,7 @@ h1 {
 #juego {
   width: 100%;
   max-width: 800px;
-  height: 250px;
+  height: clamp(160px, 38vh, 250px);
   margin: 20px auto;
   position: relative;
   overflow: hidden;
@@ -336,9 +325,31 @@ h1 {
   }
 }
 
+/* CELULAR EN VERTICAL */
+
 @media (max-width: 600px) {
+  body {
+    padding: 8px;
+  }
+
+  h1 {
+    font-size: clamp(20px, 5vw, 28px);
+    margin: 8px 0;
+  }
+
+  .subtitulo {
+    font-size: clamp(15px, 4vw, 20px);
+    margin: 0 0 12px;
+  }
+
+  #seleccion {
+    margin: 12px auto;
+    padding: 12px;
+  }
+
   #juego {
-    height: 220px;
+    height: clamp(150px, 34svh, 220px);
+    margin: 10px auto;
   }
 
   #jugador {
@@ -375,6 +386,173 @@ h1 {
     top: 20%;
   }
 }
+
+/* CELULAR EN HORIZONTAL */
+
+@media screen and (orientation: landscape) and (max-height: 500px) {
+  body {
+    padding: 3px 6px;
+    overflow-y: auto;
+  }
+
+  h1 {
+    font-size: 19px;
+    margin: 2px 0;
+  }
+
+  .subtitulo {
+    font-size: 14px;
+    margin: 0 0 4px;
+  }
+
+  #seleccion {
+    margin: 5px auto;
+    padding: 8px;
+  }
+
+  #seleccion h2 {
+    font-size: 19px;
+    margin: 4px 0;
+  }
+
+  #seleccion p {
+    margin: 4px 0;
+    font-size: 13px;
+  }
+
+  #personajes {
+    gap: 12px;
+    margin: 6px 0;
+  }
+
+  .personaje {
+    width: 125px;
+    padding: 5px;
+    border-width: 3px;
+  }
+
+  .personaje img {
+    width: 75px;
+    height: 75px;
+  }
+
+  .personaje h3 {
+    font-size: 15px;
+    margin: 2px 0;
+  }
+
+  #zonaJuego > p {
+    font-size: 12px;
+    margin: 2px 0;
+  }
+
+  #juego {
+    width: calc(100vw - 12px);
+    max-width: none;
+    height: clamp(135px, 55svh, 220px);
+    min-height: 0;
+    margin: 4px auto;
+    border-width: 3px;
+    border-radius: 10px;
+  }
+
+  #jugador {
+    width: 85px;
+    height: 100px;
+    bottom: 20px;
+  }
+
+  .obstaculo {
+    width: 75px;
+    height: 90px;
+    bottom: 20px;
+  }
+
+  .obstaculoAereo {
+    bottom: 72px;
+  }
+
+  #suelo {
+    height: 25px;
+  }
+
+  .palmera {
+    font-size: 45px;
+    bottom: 20px;
+  }
+
+  .palmera2 {
+    font-size: 40px;
+    bottom: 20px;
+  }
+
+  .regalo, .regalo2, .baston {
+    bottom: 23px;
+    font-size: 18px;
+  }
+
+  .sol {
+    top: 8px;
+    font-size: 25px;
+  }
+
+  .nube {
+    top: 15px;
+    font-size: 22px;
+  }
+
+  .nube2 {
+    top: 30px;
+    font-size: 18px;
+  }
+
+  .guirnalda {
+    height: 30px;
+  }
+
+  .luz {
+    top: 15px;
+    font-size: 10px;
+  }
+
+  .estrella {
+    font-size: 11px;
+  }
+
+  .estrella1 { top: 45px; }
+  .estrella2 { top: 65px; }
+  .estrella3 { top: 55px; }
+
+  .copo {
+    font-size: 11px;
+  }
+
+  .copo1 { top: 65px; }
+  .copo2 { top: 55px; }
+
+  .bola {
+    top: 40px;
+    font-size: 16px;
+  }
+
+  #globoOuch {
+    width: 85px;
+    height: 75px;
+    font-size: 19px;
+    left: 24%;
+    top: 18%;
+  }
+
+  #zonaJuego h2 {
+    font-size: 17px;
+    margin: 3px 0;
+  }
+
+  #mensaje {
+    font-size: 12px;
+    margin: 2px 0;
+  }
+}
 </style>
 </head>
 
@@ -404,10 +582,6 @@ h1 {
     </div>
 
   </div>
-
-  <button id="botonComenzar" onclick="comenzarJuego()">
-    ¡A CORRER! 🏃
-  </button>
 </div>
 
 <div id="zonaJuego" hidden>
@@ -469,11 +643,9 @@ h1 {
     <img class="obstaculo obstaculoAereo" id="obstaculoSusana"
          src="susana%20reno.png" alt="Susana Reno">
 
-    <!-- OBSTÁCULO: FACUNDO RENO, TERRESTRE -->
     <img class="obstaculo" id="obstaculoFacundo"
          src="facundo%20reno.png" alt="Facundo Reno">
 
-    <!-- OBSTÁCULO: INGRID -->
     <img class="obstaculo" id="obstaculoIngrid"
          src="elfo%20ingrid.png" alt="Elfo Ingrid">
 
@@ -488,11 +660,8 @@ h1 {
 
 </div>
 
-<!-- AUDIOS -->
 <audio id="audioBelen" src="audio%20belen.ogg" preload="auto"></audio>
 <audio id="audioRodrigo" src="audio%20rodrigo.ogg" preload="auto"></audio>
-
-<!-- MÚSICA DE FONDO -->
 <audio id="audioJuego" src="audio%20juego.m4a" preload="auto" loop></audio>
 
 <script>
@@ -506,7 +675,6 @@ const audioJuego = document.getElementById("audioJuego");
 
 let personajeElegido = "belen";
 
-/* PREPARAR LOS AUDIOS DURANTE EL CLIC INICIAL */
 function prepararAudio() {
   const audios = [audioBelen, audioRodrigo];
 
@@ -534,7 +702,6 @@ function prepararAudio() {
   });
 }
 
-/* INICIAR MÚSICA DE FONDO */
 function iniciarMusica() {
   audioJuego.pause();
   audioJuego.currentTime = 0;
@@ -548,7 +715,6 @@ function iniciarMusica() {
   }
 }
 
-/* DETENER MÚSICA DE FONDO */
 function detenerMusica() {
   audioJuego.pause();
   audioJuego.currentTime = 0;
@@ -562,6 +728,8 @@ function seleccionarPersonaje(personaje) {
 
   document.getElementById("opcionRodrigo")
     .classList.toggle("elegido", personaje === "rodrigo");
+
+  comenzarJuego();
 }
 
 function comenzarJuego() {
@@ -577,12 +745,6 @@ function comenzarJuego() {
 
   document.getElementById("seleccion").hidden = true;
   document.getElementById("zonaJuego").hidden = false;
-
-  document.getElementById("tituloSeleccion").textContent =
-    "🏁 ¿Quién va a correr?";
-
-  document.getElementById("botonComenzar").textContent =
-    "¡A CORRER! 🏃";
 
   iniciarMusica();
   reiniciar();
@@ -767,13 +929,10 @@ function terminar() {
   dejarDeAgacharse();
 
   cancelAnimationFrame(animacion);
-
-  /* DETENER MÚSICA DE FONDO */
   detenerMusica();
 
   globoOuch.classList.add("visible");
 
-  /* REPRODUCIR EL AUDIO DEL CORREDOR QUE PERDIÓ */
   const audioPerdedor =
     personajeElegido === "belen" ? audioBelen : audioRodrigo;
 
@@ -799,9 +958,6 @@ function terminar() {
 
     document.getElementById("tituloSeleccion").textContent =
       "💥 ¡Perdiste! ¿Quién corre ahora?";
-
-    document.getElementById("botonComenzar").textContent =
-      "¡A CORRER DE NUEVO! 🏃";
   }, 1100);
 }
 
