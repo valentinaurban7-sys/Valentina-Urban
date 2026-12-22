@@ -656,7 +656,7 @@ h1 {
   <h2>⭐ Puntos: <span id="puntos">0</span></h2>
   <p id="mensaje">¡A jugar!</p>
 
-  <p>⬆ Deslizá hacia arriba para saltar · ⬇ Deslizá hacia abajo para agacharte</p>
+  <p>⬆ Tocá la pantalla para saltar</p>
 
 </div>
 
@@ -672,6 +672,11 @@ const globoOuch = document.getElementById("globoOuch");
 const audioBelen = document.getElementById("audioBelen");
 const audioRodrigo = document.getElementById("audioRodrigo");
 const audioJuego = document.getElementById("audioJuego");
+
+// Detectar si el dispositivo tiene pantalla táctil.
+const esCelular =
+  window.matchMedia("(pointer: coarse)").matches ||
+  ("ontouchstart" in window);
 
 let personajeElegido = "belen";
 
@@ -807,6 +812,16 @@ const aceleracion = 8;
 
 let velocidadActual = velocidadInicial;
 
+function distanciaAleatoria() {
+  const tiempoMinimo = 1.15;
+  const tiempoMaximo = 1.65;
+
+  const tiempoEntreObstaculos =
+    tiempoMinimo + Math.random() * (tiempoMaximo - tiempoMinimo);
+
+  return velocidadActual * tiempoEntreObstaculos;
+}
+
 const duracionSalto = 750;
 const alturaSalto = 120;
 
@@ -830,6 +845,11 @@ function dejarDeAgacharse() {
 }
 
 function comprobarChoque(obstaculo, x, tipo) {
+  // En celulares, los obstáculos elevados se pasan caminando por debajo.
+  if (tipo === "aereo" && esCelular) {
+    return false;
+  }
+
   const ancho = juego.clientWidth;
   const anchoObstaculo = obstaculo.offsetWidth;
 
@@ -900,7 +920,7 @@ function mover(ahora) {
         return o.x;
       });
 
-      obstaculo.x = Math.min(...posiciones) - 450;
+      obstaculo.x = Math.min(...posiciones) - distanciaAleatoria();
 
       puntos++;
       document.getElementById("puntos").textContent = puntos;
@@ -961,6 +981,13 @@ function terminar() {
   }, 1100);
 }
 
+function mezclarObstaculos() {
+  for (let i = obstaculos.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [obstaculos[i], obstaculos[j]] = [obstaculos[j], obstaculos[i]];
+  }
+}
+
 function reiniciar() {
   cancelAnimationFrame(animacion);
 
@@ -983,8 +1010,18 @@ function reiniciar() {
 
   dejarDeAgacharse();
 
+  mezclarObstaculos();
+
+  let siguienteX = 0;
+
   obstaculos.forEach(function(obstaculo, indice) {
-    obstaculo.x = indice * -450;
+    if (indice === 0) {
+      obstaculo.x = 0;
+    } else {
+      siguienteX -= distanciaAleatoria();
+      obstaculo.x = siguienteX;
+    }
+
     obstaculo.elemento.style.right = obstaculo.x + "px";
   });
 
@@ -1018,47 +1055,13 @@ document.addEventListener("keyup", function(e) {
 
 window.addEventListener("blur", dejarDeAgacharse);
 
-// CONTROLES DE CELULAR: DESLIZAR
+// CONTROL DE CELULAR: TOCAR LA PANTALLA PARA SALTAR
 
-let inicioToqueX = 0;
-let inicioToqueY = 0;
+juego.addEventListener("pointerdown", function(e) {
+  if (!esCelular || terminado) return;
 
-juego.addEventListener("touchstart", function(e) {
-  if (terminado) return;
-
-  const toque = e.changedTouches[0];
-
-  inicioToqueX = toque.clientX;
-  inicioToqueY = toque.clientY;
-
-}, { passive: true });
-
-juego.addEventListener("touchend", function(e) {
-  if (terminado) return;
-
-  const toque = e.changedTouches[0];
-
-  const diferenciaX = toque.clientX - inicioToqueX;
-  const diferenciaY = toque.clientY - inicioToqueY;
-
-  if (Math.abs(diferenciaY) < 25) return;
-
-  if (Math.abs(diferenciaX) > Math.abs(diferenciaY)) return;
-
-  if (diferenciaY < 0) {
-    saltar();
-  } else {
-    agacharse();
-
-    setTimeout(function() {
-      dejarDeAgacharse();
-    }, 650);
-  }
-
-}, { passive: true });
-
-juego.addEventListener("contextmenu", function(e) {
-  e.preventDefault();
+  // Un toque en cualquier parte del juego produce un salto.
+  saltar();
 });
 
 </script>
